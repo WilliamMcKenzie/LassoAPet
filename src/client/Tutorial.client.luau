@@ -99,7 +99,8 @@ tap.Visible = false
 local tapScale = Instance.new("UIScale")
 tapScale.Parent = tap
 tap.Parent = gui
-require(script.Parent.TapHand).register(tap) -- (one hand on screen at a time)
+local TapHand = require(script.Parent.TapHand)
+TapHand.register(tap) -- (one hand on screen at a time)
 local Focus = require(script.Parent.Focus) -- (one goal at a time: the tutorial's comes first)
 tap:SetAttribute("Focus", Focus.P.Tutorial)
 tap:SetAttribute("FocusGoal", "tutorial")
@@ -314,6 +315,14 @@ RunService.RenderStepped:Connect(function()
 		end
 	end
 	tap.Visible = show and not player:GetAttribute("Cutscene")
+	-- (on a button, the rest of the screen goes dark and takes no taps till it's pressed:
+	-- TapHand's spotlight, forced, QM Dec 27)
+	local spot = show and flip or nil
+	if tap:GetAttribute("Spotlight") ~= spot then
+		tap:SetAttribute("Spotlight", spot)
+		tap:SetAttribute("Force", spot)
+	end
+	TapHand.target(tap, if spot then tapAt else nil)
 	caption.Visible = captionOn ~= nil and not player:GetAttribute("Cutscene")
 	captionScale.Scale = 1 + 0.06 * math.sin(os.clock() * 5)
 	-- (the fingertip on the spot, either way up: Rotation turns it about its middle)
