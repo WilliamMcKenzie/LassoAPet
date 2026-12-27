@@ -16,6 +16,8 @@
 -- drawn again over the dark. The dark doesn't take clicks, unless the hand also has the
 -- "Force" attribute (QM, Oct 14: buying World 2): then nothing but its target can be
 -- tapped, no prompts, no walking, till it goes (bought: the cutscene takes over).
+-- TapHand.target(hand, guiObject) spotlights that instead of the hand's parent (the
+-- Tutorial's hand, which isn't parented to what it points at).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Focus = require(script.Parent.Focus)
@@ -59,6 +61,11 @@ end
 
 function TapHand.register(image)
 	track(image)
+end
+
+local targets = setmetatable({}, { __mode = "k" }) -- [hand] = what its spotlight boxes, if not its parent
+function TapHand.target(image, target)
+	targets[image] = target
 end
 
 local player = Players.LocalPlayer
@@ -148,7 +155,7 @@ local function force(on, low, size)
 end
 
 local function spotlight(image)
-	local target = Config.World == 1 and image and image:GetAttribute("Spotlight") and image.Parent -- (World 1 only: by World 2 they know their way, QM)
+	local target = Config.World == 1 and image and image:GetAttribute("Spotlight") and (targets[image] or image.Parent) -- (World 1 only: by World 2 they know their way, QM)
 	gui.Enabled = typeof(target) == "Instance" and target:IsA("GuiObject") -- (Spotlight false: none)
 	if not gui.Enabled then
 		force(false)
